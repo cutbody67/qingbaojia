@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>轻报价 — 自由职业者报价单生成器 | 在线生成与导出专业 PDF</title>
+  <meta
+    name="description"
+    content="专为自由职业者、设计师、摄影师与小微商家打造的免费报价单生成器。填写项目明细实时预览专业报价单，支持折扣税率与人民币大写自动计算、本地多份保存与一键打印导出 PDF，无需注册、数据纯本地。"
+  />
+  <meta
+    name="keywords"
+    content="报价单生成器,自由职业者报价单,设计师报价单,摄影报价单,免费报价单模板,在线报价单,PDF报价单,轻报价"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="轻报价 — 自由职业者报价单生成器" />
+  <meta
+    property="og:description"
+    content="无需注册、零隐私风险：填写服务方/客户/明细，实时预览高颜值 A4 报价单，一键导出 PDF。免费版含 3 份本地存档，Pro 版去水印、无限保存。"
+  />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="轻报价 — 自由职业者报价单生成器" />
+  <meta
+    name="twitter:description"
+    content="面向设计师、摄影师、独立开发和小微商家的零门槛报价单工具，实时预览、一键导出 PDF。"
+  />
+  <meta name="theme-color" content="#1C1F26" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1F26'/%3E%3Crect x='9' y='6.5' width='14' height='19' rx='2' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M12.5 12h7M12.5 16h7M12.5 20h4.5' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="app-header no-print">
+      <div class="header-left">
+        <a href="#top" class="brand" aria-label="轻报价首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="2.5" width="16" height="19" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8 8.5H16M8 12.5H16M8 16.5H12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong class="brand-title">轻报价</strong>
+            <span class="brand-sub">自由职业者报价单</span>
+          </span>
+        </a>
+        <button type="button" class="plan-badge" id="headerPlanBadge" title="查看套餐与兑换码解锁">
+          免费版
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="btnShareApp" title="分享给朋友（复制推广文案与链接）" aria-label="分享给朋友">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span class="btn-label-desktop">分享给朋友</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost" id="btnOpenSaved" aria-haspopup="dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h3.2l2 2H17.5A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5z" />
+          </svg>
+          <span class="btn-label-desktop">已存报价</span>
+          <span class="count-pill" id="savedCountPill">0/3</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnSaveQuote">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          <span class="btn-label-desktop" id="btnSaveLabel">保存</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnPrintQuote">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" rx="1" />
+          </svg>
+          <span>导出 PDF</span>
+        </button>
+
+        <button type="button" class="btn btn-upgrade" id="btnOpenUpgrade">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z" />
+          </svg>
+          <span class="btn-label-desktop">升级 Pro</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile View Switcher -->
+    <nav class="mobile-tabs no-print" aria-label="视图切换">
+      <button type="button" class="mobile-tab is-active" data-view="edit" id="tabEdit">
+        编辑内容
+      </button>
+      <button type="button" class="mobile-tab" data-view="preview" id="tabPreview">
+        报价单预览
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace" data-mobile-view="edit">
+      <!-- Left Editor Column -->
+      <aside class="editor-pane no-print" aria-label="报价单编辑器">
+        <!-- Quick Status Banner -->
+        <div class="editor-status-bar">
+          <div class="doc-indicator">
+            <span class="doc-dot" id="dirtyDot" aria-hidden="true"></span>
+            <span id="currentDocState">正在编辑新报价单</span>
+          </div>
+          <div class="doc-quick-links">
+            <button type="button" class="text-link" id="btnSaveAsNew">另存新份</button>
+            <span class="divider-dot" aria-hidden="true">·</span>
+            <button type="button" class="text-link" id="btnNewBlank">清空新建</button>
+          </div>
+        </div>
+
+        <!-- Industry Preset Strip -->
+        <section class="editor-card">
+          <div class="card-head-simple">
+            <h1 class="section-heading">快速填充行业模板</h1>
+            <span class="hint-text">一键套用示例</span>
+          </div>
+          <div class="preset-row" role="group" aria-label="行业示例模板">
+            <button type="button" class="preset-chip" data-preset="design">平面/品牌设计</button>
+            <button type="button" class="preset-chip" data-preset="photo">摄影/视频</button>
+            <button type="button" class="preset-chip" data-preset="dev">独立开发</button>
+            <button type="button" class="preset-chip" data-preset="shop">小微商家</button>
+          </div>
+        </section>
+
+        <!-- Section 1: Quote Metadata & Visual Style -->
+        <details class="editor-section" open>
+          <summary class="section-summary">
+            <span>报价单信息与风格</span>
+            <span class="summary-meta" id="metaSummary">QT-2026-001</span>
+          </summary>
+          <div class="section-body">
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="docTitle">单据标题</label>
+                <input type="text" id="docTitle" placeholder="例如：项目报价单" maxlength="32" />
+              </div>
+              <div class="field">
+                <label for="docSubtitle">副标题（英文可选）</label>
+                <input type="text" id="docSubtitle" placeholder="QUOTATION" maxlength="32" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="quoteNumber">报价单号</label>
+                <div class="input-with-btn">
+                  <input type="text" id="quoteNumber" placeholder="QT-2026-001" maxlength="32" />
+                  <button type="button" class="mini-icon-btn" id="btnGenNumber" title="重新生成单号" aria-label="重新生成单号">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="quoteStatus">当前状态</label>
+                <select id="quoteStatus">
+                  <option value="draft">草稿</option>
+                  <option value="sent">已发送</option>
+                  <option value="approved">已确认</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-3">
+              <div class="field">
+                <label for="issueDate">报价日期</label>
+                <input type="date" id="issueDate" />
+              </div>
+              <div class="field">
+                <label for="validUntil">有效期至</label>
+                <input type="date" id="validUntil" />
+              </div>
+              <div class="field">
+                <label for="currency">货币单位</label>
+                <select id="currency">
+                  <option value="CNY">¥ 人民币</option>
+                  <option value="TWD">NT$ 新台币</option>
+                  <option value="HKD">HK$ 港币</option>
+                  <option value="USD">$ 美元</option>
+                  <option value="EUR">€ 欧元</option>
+                  <option value="JPY">JP¥ 日元</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>主题色</label>
+              <div class="swatch-row" role="radiogroup" aria-label="选择报价单主题色">
+                <button type="button" class="color-swatch is-active" data-color="#1C1F26" style="--swatch:#1C1F26" title="墨黑经典" aria-label="墨黑经典"></button>
+                <button type="button" class="color-swatch" data-color="#1F4470" style="--swatch:#1F4470" title="藏青商务" aria-label="藏青商务"></button>
+                <button type="button" class="color-swatch" data-color="#1E5245" style="--swatch:#1E5245" title="松绿清新" aria-label="松绿清新"></button>
+                <button type="button" class="color-swatch" data-color="#7A4E2D" style="--swatch:#7A4E2D" title="暖棕质感" aria-label="暖棕质感"></button>
+                <button type="button" class="color-swatch" data-color="#7C2D2B" style="--swatch:#7C2D2B" title="绛红典雅" aria-label="绛红典雅"></button>
+                <button type="button" class="color-swatch" data-color="#374151" style="--swatch:#374151" title="岩灰极简" aria-label="岩灰极简"></button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 2: Provider Info -->
+        <details class="editor-section" open>
+          <summary class="section-summary">
+            <span>服务方信息（你 / 工作室）</span>
+            <span class="summary-meta" id="providerSummary">未填写</span>
+          </summary>
+          <div class="section-body">
+            <div class="logo-row">
+              <div class="logo-preview-box" id="logoPreviewBox">
+                <span class="logo-placeholder">LOGO</span>
+              </div>
+              <div class="logo-controls">
+                <label class="btn btn-secondary btn-sm file-btn" for="logoInput">上传品牌 Logo</label>
+                <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                <button type="button" class="text-link danger-link" id="btnRemoveLogo" hidden>移除</button>
+                <p class="field-hint">仅保存在浏览器本地，建议横向透明 PNG，自动压缩</p>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="providerName">工作室 / 个人名称</label>
+                <input type="text" id="providerName" placeholder="例如：林屿视觉工作室" />
+              </div>
+              <div class="field">
+                <label for="providerContact">联系人</label>
+                <input type="text" id="providerContact" placeholder="例如：林知夏" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="providerPhone">电话 / 微信</label>
+                <input type="text" id="providerPhone" placeholder="138-0000-0000" />
+              </div>
+              <div class="field">
+                <label for="providerEmail">电子邮箱</label>
+                <input type="email" id="providerEmail" placeholder="hello@studio.cn" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="providerAddress">地址 / 税号 / 个人主页（选填）</label>
+              <input type="text" id="providerAddress" placeholder="例如：上海市静安区 · 统一社会信用代码/网站" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 3: Client Info -->
+        <details class="editor-section" open>
+          <summary class="section-summary">
+            <span>客户信息</span>
+            <span class="summary-meta" id="clientSummary">未填写</span>
+          </summary>
+          <div class="section-body">
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="clientName">客户名称 / 公司</label>
+                <input type="text" id="clientName" placeholder="例如：山野咖啡品牌管理有限公司" />
+              </div>
+              <div class="field">
+                <label for="clientContact">联系人</label>
+                <input type="text" id="clientContact" placeholder="例如：陈经理" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="clientPhone">联系电话 / 微信</label>
+                <input type="text" id="clientPhone" placeholder="客户联系方式" />
+              </div>
+              <div class="field">
+                <label for="clientEmail">电子邮箱</label>
+                <input type="email" id="clientEmail" placeholder="client@company.com" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="clientAddress">客户地址 / 备注抬头（选填）</label>
+              <input type="text" id="clientAddress" placeholder="例如：杭州市西湖区..." />
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 4: Line Items -->
+        <details class="editor-section" open>
+          <summary class="section-summary">
+            <span>项目明细</span>
+            <span class="summary-meta" id="itemsSummary">0 项</span>
+          </summary>
+          <div class="section-body">
+            <div class="items-list" id="itemsEditorList"></div>
+            <button type="button" class="btn btn-dashed full-width" id="btnAddItem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              添加项目明细
+            </button>
+          </div>
+        </details>
+
+        <!-- Section 5: Discount & Tax -->
+        <details class="editor-section" open>
+          <summary class="section-summary">
+            <span>折扣与税率</span>
+            <span class="summary-meta" id="totalSummary">¥0.00</span>
+          </summary>
+          <div class="section-body">
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="discountType">折扣方式</label>
+                <select id="discountType">
+                  <option value="none">无折扣</option>
+                  <option value="percent">按比例折扣（%）</option>
+                  <option value="fixed">按固定金额减免</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="discountValue" id="discountValueLabel">折扣数值</label>
+                <input type="number" id="discountValue" min="0" step="0.01" placeholder="0" disabled />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="taxRate">税率（%）</label>
+              <div class="tax-row">
+                <input type="number" id="taxRate" min="0" max="100" step="0.1" placeholder="0" />
+                <div class="tax-chips" role="group" aria-label="常用税率">
+                  <button type="button" class="chip-btn" data-tax="0">0%</button>
+                  <button type="button" class="chip-btn" data-tax="1">1%</button>
+                  <button type="button" class="chip-btn" data-tax="3">3%</button>
+                  <button type="button" class="chip-btn" data-tax="6">6%</button>
+                  <button type="button" class="chip-btn" data-tax="13">13%</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="switch-label">
+                <input type="checkbox" id="showUppercase" checked />
+                <span>人民币显示中文大写金额</span>
+              </label>
+              <label class="switch-label">
+                <input type="checkbox" id="showSignature" checked />
+                <span>底部显示双方签章确认栏</span>
+              </label>
+            </div>
+
+            <div class="calc-mini-summary">
+              <div><span>项目小计</span><strong id="miniSubtotal">¥0.00</strong></div>
+              <div><span>折扣优惠</span><strong id="miniDiscount">-¥0.00</strong></div>
+              <div><span>税费</span><strong id="miniTax">¥0.00</strong></div>
+              <div class="calc-mini-total"><span>报价合计</span><strong id="miniTotal">¥0.00</strong></div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 6: Notes & Terms -->
+        <details class="editor-section" open>
+          <summary class="section-summary">
+            <span>备注与付款条款</span>
+            <span class="summary-meta">选填</span>
+          </summary>
+          <div class="section-body">
+            <div class="field">
+              <label for="paymentInfo">收款方式 / 银行账号（选填）</label>
+              <textarea id="paymentInfo" rows="2" placeholder="例如：银行转账 / 支付宝 / 微信支付（请勿填敏感密码）"></textarea>
+            </div>
+
+            <div class="field">
+              <div class="label-with-chips">
+                <label for="notes">备注与合作说明</label>
+                <span class="hint-text">点击插入常用条款</span>
+              </div>
+              <div class="snippet-row">
+                <button type="button" class="chip-btn" data-snippet="1. 付款方式：确认合作后预付 50% 定金，项目定稿交付前付清 50% 尾款。">+ 50/50 付款</button>
+                <button type="button" class="chip-btn" data-snippet="2. 本报价包含 2 轮免费细节修改，超出范围或新增需求将另行评估报价。">+ 2轮修改</button>
+                <button type="button" class="chip-btn" data-snippet="3. 本报价单自发出之日起 14 日内有效，逾期请重新确认排期与价格。">+ 14天有效</button>
+                <button type="button" class="chip-btn" data-snippet="4. 如需开具增值税普通/专用发票，请在确认订单时提供完整开票信息。">+ 开票说明</button>
+              </div>
+              <textarea id="notes" rows="4" placeholder="填写交付周期、修改次数、知识产权归属或售后服务说明..."></textarea>
+            </div>
+          </div>
+        </details>
+
+        <footer class="editor-footer">
+          <p>数据仅存浏览器本地，不上传服务器，零隐私风险。</p>
+          <div class="footer-links">
+            <button type="button" class="text-link" id="btnShareFooter">分享给朋友</button>
+            <span class="divider-dot" aria-hidden="true">·</span>
+            <button type="button" class="text-link" id="btnFeedback">意见反馈（占位）</button>
+          </div>
+        </footer>
+      </aside>
+
+      <!-- Right Live Preview Column -->
+      <section class="preview-pane" aria-label="报价单实时预览">
+        <!-- Preview Toolbar -->
+        <div class="preview-toolbar no-print">
+          <div class="template-switcher" role="radiogroup" aria-label="排版模板">
+            <button type="button" class="tpl-btn is-active" data-template="classic">经典商务</button>
+            <button type="button" class="tpl-btn" data-template="minimal">极简留白</button>
+            <button type="button" class="tpl-btn" data-template="sidebar">侧栏质感 <span class="pro-mini-tag" id="tplProTag">PRO</span></button>
+          </div>
+          <div class="preview-meta">
+            <span class="watermark-indicator" id="watermarkIndicator">含免费版水印</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPrintToolbar">打印 / PDF</button>
+          </div>
+        </div>
+
+        <!-- Printable A4 Stage -->
+        <div class="preview-stage" id="previewStage">
+          <article class="quote-sheet tpl-classic" id="quoteSheet" aria-label="报价单预览文档">
+            <!-- Free Tier Watermark Layer -->
+            <div class="watermark-layer" id="watermarkLayer" aria-hidden="true"></div>
+
+            <!-- Dynamic Rendered Quote Inner -->
+            <div class="sheet-inner" id="sheetInner"></div>
+          </article>
+        </div>
+
+        <p class="print-tip no-print">
+          打印提示：点击「导出 PDF」后，在浏览器打印弹窗中将目标设为<strong>「另存为 PDF」</strong>，纸张选 <strong>A4</strong>，建议取消勾选“页眉和页脚”并开启“背景图形”。
+        </p>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Sticky Bar -->
+    <div class="mobile-bottom-bar no-print" id="mobileBottomBar">
+      <div class="mobile-total-box">
+        <span class="mobile-total-label">报价合计</span>
+        <strong class="mobile-total-value" id="mobileTotalValue">¥0.00</strong>
+      </div>
+      <div class="mobile-bar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="mobileSaveBtn">保存</button>
+        <button type="button" class="btn btn-primary btn-sm" id="mobilePrintBtn">导出 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Quotes Drawer Modal -->
+  <div class="modal-backdrop no-print" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle" hidden>
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="savedModalTitle">已保存的报价单</h2>
+          <p class="modal-subtitle" id="savedQuotaText">免费版最多可保存 3 份，保存在当前浏览器本地</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="savedModal" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="quota-box" id="quotaBox">
+        <div class="quota-top">
+          <span id="quotaLabel">已用空间：0 / 3 份</span>
+          <button type="button" class="text-link" id="btnQuotaUpgrade">升级无限保存 →</button>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="quotaFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="saved-tools">
+        <input type="search" id="savedSearchInput" placeholder="搜索客户名、标题或报价单号..." />
+        <div class="status-filter-row" role="group" aria-label="按状态筛选">
+          <button type="button" class="chip-btn is-active" data-filter="all">全部</button>
+          <button type="button" class="chip-btn" data-filter="draft">草稿</button>
+          <button type="button" class="chip-btn" data-filter="sent">已发送</button>
+          <button type="button" class="chip-btn" data-filter="approved">已确认</button>
+        </div>
+      </div>
+
+      <div class="saved-list" id="savedList"></div>
+
+      <div class="drawer-footer">
+        <div class="backup-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnExportBackup">导出 JSON 备份</button>
+          <label class="btn btn-ghost btn-sm file-btn" for="importBackupInput">导入备份</label>
+          <input type="file" id="importBackupInput" accept="application/json" hidden />
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnDrawerNewQuote">+ 新建并保存当前</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro Upgrade & Redemption Modal -->
+  <div class="modal-backdrop no-print" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="upgradeEyebrow">早鸟内测 · 兑换码解锁</span>
+          <h2 id="upgradeModalTitle">升级「轻报价 Pro」专业版</h2>
+          <p class="modal-subtitle" id="upgradeReasonText">去掉水印、无限保存多份客户报价，让每次报价都显得更专业可靠。</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="upgradeModal" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Unlocked Status Banner (shown when Pro is active) -->
+      <div class="pro-active-banner" id="proActiveBanner" hidden>
+        <strong>✓ 已解锁「轻报价 Pro」专业版</strong>
+        <span id="proActiveMeta">已永久去除水印、解锁无限本地保存与「侧栏质感」排版模板。</span>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-card">
+          <div class="plan-head">
+            <h3>免费版</h3>
+            <div class="plan-price"><strong>¥0</strong><span>永久免费</span></div>
+          </div>
+          <ul class="plan-features">
+            <li>完整报价单编辑与实时预览</li>
+            <li>折扣、税率与大写金额计算</li>
+            <li>一键打印与另存 PDF</li>
+            <li>最多本地保存 <strong>3 份</strong> 报价单</li>
+            <li class="is-muted">导出文档带「轻报价免费版」水印</li>
+          </ul>
+          <span class="plan-current-label" id="freePlanTag">当前方案</span>
+        </div>
+
+        <div class="plan-card is-featured">
+          <div class="plan-head">
+            <div class="plan-title-row">
+              <h3>Pro 永久买断</h3>
+              <span class="save-badge">早鸟推荐</span>
+            </div>
+            <div class="plan-price"><strong>¥39</strong><span>一次付费</span></div>
+          </div>
+          <ul class="plan-features">
+            <li><strong>彻底去除</strong>预览与 PDF 水印</li>
+            <li><strong>无限份</strong>本地报价单存档与复制</li>
+            <li>解锁「侧栏质感」等全部排版风格</li>
+            <li>支持自定义品牌 Logo 与配色</li>
+            <li>后续扩展：收款码 / Word 导出优先体验</li>
+          </ul>
+          <button type="button" class="btn btn-primary full-width" id="btnBuyLifetime">
+            购买 Pro 兑换码（即将开通）
+          </button>
+        </div>
+
+        <div class="plan-card">
+          <div class="plan-head">
+            <h3>Pro 年付版</h3>
+            <div class="plan-price"><strong>¥19</strong><span>每年</span></div>
+          </div>
+          <ul class="plan-features">
+            <li>包含永久买断版全部功能</li>
+            <li>更低门槛适合低频接单用户</li>
+            <li>支持按年续费或补差升级买断</li>
+            <li>适合面包多 / 爱发电发卡兑换</li>
+          </ul>
+          <button type="button" class="btn btn-secondary full-width" id="btnBuyYearly">
+            加入早鸟名单（即将开通）
+          </button>
+        </div>
+      </div>
+
+      <!-- Early-bird Consultation Notice (shown when PAYMENT_LINKS is not yet filled) -->
+      <div class="checkout-notice" id="checkoutNotice" hidden>
+        <div class="notice-head">
+          <strong id="noticeTitle">线上自动发卡即将开通（当前未产生扣费）</strong>
+        </div>
+        <p class="notice-desc" id="noticeDesc">
+          面包多 / 爱发电商品正在上架中。你可复制下方早鸟咨询文案联系作者登记买断 ¥39 / 年付 ¥19，获取 Pro 兑换码后在下方输入框即可立即解锁。
+        </p>
+        <div class="notice-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnCopyConsult">复制早鸟咨询文案</button>
+          <span class="notice-hint" id="noticeWechatHint"></span>
+        </div>
+      </div>
+
+      <!-- Redemption Code Unlock Box -->
+      <div class="redeem-box" id="redeemBox">
+        <div class="redeem-head">
+          <strong>已有兑换码？输入立即解锁 Pro</strong>
+          <span class="redeem-sub">解锁后保存在当前浏览器本地，刷新页面仍有效</span>
+        </div>
+        <form class="redeem-form" id="redeemForm" novalidate>
+          <input
+            type="text"
+            id="redeemCodeInput"
+            placeholder="例如：QBJ-XXXX-XXXX-XXXX"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="24"
+            aria-label="输入 Pro 兑换码"
+          />
+          <button type="submit" class="btn btn-primary" id="btnRedeemSubmit">立即兑换</button>
+        </form>
+        <p class="redeem-feedback" id="redeemFeedback" hidden></p>
+        <p class="redeem-disclaimer">
+          透明说明：当前零后端 MVP 版本采用纯前端 SHA-256 哈希校验（代码不含明文兑换码），无法在技术上完全防止同码被多处复制或前端篡改；后续接入服务端 API 后将升级为严格一次性核销。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-region no-print" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
