@@ -1,0 +1,35 @@
+name: unpack
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ ! -f qingbaojia-backup.zip ]; then exit 0; fi
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          dest = pathlib.Path('/tmp/x')
+          dest.mkdir(exist_ok=True)
+          with zipfile.ZipFile('qingbaojia-backup.zip') as z:
+              z.extractall(dest)
+          idx = sorted(dest.rglob('index.html'), key=lambda p: len(p.parts))
+          src = idx[0].parent if idx else dest
+          for p in src.iterdir():
+              if p.name in ('.git', '.github', '__MACOSX', 'qingbaojia-backup.zip'):
+                  continue
+              t = pathlib.Path(p.name)
+              if t.is_dir():
+                  shutil.rmtree(t)
+              elif t.exists():
+                  t.unlink()
+              shutil.move(str(p), str(t))
+          PY
+          rm qingbaojia-backup.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m '解压轻报价源码'
+          git push
