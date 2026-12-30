@@ -592,6 +592,20 @@
         </div>
       </div>
 
+      <!-- Device Activation Box -->
+      <div class="redeem-box" id="activationBox">
+        <div class="redeem-head">
+          <strong>设备码激活（购买后永久解锁）</strong>
+          <span class="redeem-sub">首次打开自动享3天Pro试用；到期后把设备码发给店主，换激活码填入即可</span>
+        </div>
+        <p class="redeem-sub">本机设备码：<strong id="deviceCodeText">--------</strong></p>
+        <form class="redeem-form" id="activationForm" novalidate>
+          <input type="text" id="activationCodeInput" placeholder="例如：XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24" aria-label="输入激活码" />
+          <button type="submit" class="btn btn-primary">激活本机</button>
+        </form>
+        <p class="redeem-feedback" id="activationFeedback" hidden></p>
+      </div>
+
       <!-- Redemption Code Unlock Box -->
       <div class="redeem-box" id="redeemBox">
         <div class="redeem-head">

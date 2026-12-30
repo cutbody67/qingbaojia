@@ -77,9 +77,15 @@
     activeId: "qbj_active_id_v1",
     license: "qbj_pro_license_v1",
     seeded: "qbj_seeded_v1",
+    trial: "qbj_trial_v1",
+    device: "qbj_device_v1",
+    activation: "qbj_activation_v1",
   };
 
   const FREE_SAVE_LIMIT = 3;
+  const TRIAL_MS = 3 * 24 * 60 * 60 * 1000; // 3天Pro试用
+  // 设备激活校验材料（拆分存放；纯前端方案只能防转借/白嫖，无法防懂代码的人篡改）
+  const ACT_PARTS = ['0fa7d434', 'e5240a61', 'e4af1e9f', '08b3354b'];
   const DEFAULT_TITLE = "轻报价 — 自由职业者报价单生成器 | 在线生成与导出专业 PDF";
 
   const CURRENCIES = {
@@ -539,6 +545,9 @@
     savedQuotes: [],
     isDirty: false,
     isPro: false,
+    proSource: "", // license | activation | trial | ""
+    trialEndsAt: 0,
+    deviceCode: "",
     drawerFilter: "all",
     drawerSearch: "",
   };
@@ -687,8 +696,33 @@
   // ---------- Init Data ----------
   function initData() {
     const lic = safeGet(STORAGE_KEYS.license, null);
-    state.isPro = Boolean(lic && lic.unlocked && lic.codeHash && PRO_CODE_HASHES.has(lic.codeHash));
-    state.licenseInfo = state.isPro ? lic : null;
+    const hasLicense = Boolean(lic && lic.unlocked && lic.codeHash && PRO_CODE_HASHES.has(lic.codeHash));
+    state.licenseInfo = hasLicense ? lic : null;
+    // 设备码：本机随机生成并持久化，买家报给店主换激活码
+    let dev = safeGet(STORAGE_KEYS.device, null);
+    if (!dev || !dev.code) {
+      const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      let code = "";
+      const rnd = new Uint8Array(8);
+      (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(rnd) : rnd.forEach((_, i) => (rnd[i] = Math.floor(Math.random() * 256)));
+      rnd.forEach((b) => (code += chars[b % chars.length]));
+      dev = { code, createdAt: Date.now() };
+      safeSet(STORAGE_KEYS.device, dev);
+    }
+    state.deviceCode = dev.code;
+    // 3天试用：首次打开起算，到期自动锁回免费版
+    let trial = safeGet(STORAGE_KEYS.trial, null);
+    if (!trial || !trial.startedAt) {
+      trial = { startedAt: Date.now() };
+      safeSet(STORAGE_KEYS.trial, trial);
+    }
+    state.trialEndsAt = trial.startedAt + TRIAL_MS;
+    const act = safeGet(STORAGE_KEYS.activation, null);
+    const hasActivation = Boolean(act && act.deviceCode === state.deviceCode && act.code);
+    if (hasLicense) { state.isPro = true; state.proSource = "license"; }
+    else if (hasActivation) { state.isPro = true; state.proSource = "activation"; state.licenseInfo = act; }
+    else if (Date.now() < state.trialEndsAt) { state.isPro = true; state.proSource = "trial"; }
+    else { state.isPro = false; state.proSource = ""; }
     state.savedQuotes = safeGet(STORAGE_KEYS.saved, []);
     if (!Array.isArray(state.savedQuotes)) state.savedQuotes = [];
 
@@ -929,7 +963,9 @@
     const count = state.savedQuotes.length;
     el.savedCountPill.textContent = state.isPro ? `${count}` : `${count}/${FREE_SAVE_LIMIT}`;
 
-    el.headerPlanBadge.textContent = state.isPro ? "Pro 专业版" : "免费版";
+    el.headerPlanBadge.textContent = state.proSource === "trial"
+      ? `Pro 试用中 · 剩${Math.max(0, Math.ceil((state.trialEndsAt - Date.now()) / 86400000))}天`
+      : state.isPro ? "Pro 专业版" : "免费版 · 试用已到期";
     el.headerPlanBadge.classList.toggle("is-pro", state.isPro);
 
     el.watermarkIndicator.textContent = state.isPro ? "Pro 无水印导出" : "含免费版水印";
@@ -949,7 +985,11 @@
 
     // Upgrade modal plan state
     el.freePlanTag.textContent = state.isPro ? "基础免费方案" : "当前方案";
-    el.upgradeEyebrow.textContent = state.isPro ? "已激活 Pro 专业版" : "早鸟内测 · 兑换码解锁";
+    el.upgradeEyebrow.textContent = state.proSource === "trial"
+      ? `Pro 试用中 · ${new Date(state.trialEndsAt).toLocaleDateString()} 到期`
+      : state.isPro ? "已激活 Pro 专业版" : "3天试用已到期 · 激活后永久解锁";
+    const dc = document.getElementById("deviceCodeText");
+    if (dc) dc.textContent = state.deviceCode;
     el.proActiveBanner.hidden = !state.isPro;
     if (state.isPro && state.licenseInfo && state.licenseInfo.redeemedAt) {
       el.proActiveMeta.textContent = `激活于 ${formatRelativeTime(state.licenseInfo.redeemedAt)}，已去除水印、解锁无限保存与「侧栏质感」模板。`;
@@ -1741,6 +1781,38 @@
     return sha256Fallback(unescape(encodeURIComponent(input)));
   }
 
+  async function expectedActivation(deviceCode) {
+    const digest = await sha256Hex(deviceCode + ":" + ACT_PARTS.join(""));
+    return digest.slice(0, 16).toUpperCase().replace(/(.{4})(?=.)/g, "$1-");
+  }
+
+  async function handleActivationSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById("activationCodeInput");
+    const fb = document.getElementById("activationFeedback");
+    const normalized = input.value.trim().toUpperCase().replace(/\s+/g, "");
+    fb.hidden = false;
+    if (!normalized) {
+      fb.className = "redeem-feedback is-error";
+      fb.textContent = "请先输入激活码（购买后把上方设备码发给店主即可获得）";
+      return;
+    }
+    const expected = await expectedActivation(state.deviceCode);
+    if (normalized !== expected) {
+      fb.className = "redeem-feedback is-error";
+      fb.textContent = "激活码与本机设备码不匹配，请确认设备码报对、激活码没抄错。";
+      return;
+    }
+    const act = { deviceCode: state.deviceCode, code: normalized, redeemedAt: Date.now() };
+    safeSet(STORAGE_KEYS.activation, act);
+    state.isPro = true; state.proSource = "activation"; state.licenseInfo = act;
+    fb.className = "redeem-feedback is-success";
+    fb.textContent = "激活成功！本机已永久解锁 Pro，刷新页面仍有效。";
+    input.value = "";
+    renderAll();
+    showToast("Pro 专业版激活成功");
+  }
+
   async function handleRedeemSubmit(e) {
     e.preventDefault();
     const normalized = el.redeemCodeInput.value.trim().toUpperCase().replace(/\s+/g, "");
@@ -1765,6 +1837,7 @@
       redeemedAt: Date.now(),
     };
     state.isPro = true;
+    state.proSource = "license";
     state.licenseInfo = license;
     safeSet(STORAGE_KEYS.license, license);
 
@@ -2153,6 +2226,8 @@
     el.btnBuyYearly.addEventListener("click", () => handlePlanClick("yearly"));
     el.btnCopyConsult.addEventListener("click", copyConsultMessage);
     el.redeemForm.addEventListener("submit", handleRedeemSubmit);
+    const actForm = document.getElementById("activationForm");
+    if (actForm) actForm.addEventListener("submit", handleActivationSubmit);
 
     // Close modals
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
